@@ -1,10 +1,11 @@
-export default function Controls({running,newArray,reset,bubbleSort,mergeSort}){
+export default function Controls({running,newArray,reset,bubbleSort,mergeSort,speed,setSpeed}){
   return(
-    <>
-      <button disabled={running} style={{alignSelf: "flex-start"}}onClick={newArray}>NEW ARRAY</button>
-      <button disabled={running} style={{alignSelf: "flex-start"}}onClick={reset}>RESET</button>
-      <button disabled={running} style={{alignSelf: "flex-start"}}onClick={bubbleSort}>BUBBLE SORT</button>
-      <button disabled={running} style={{alignSelf: "flex-start"}}onClick={mergeSort}>MERGE SORT</button>
-    </>
+    <div className="controls">
+      <button className = "btn" disabled={running} onClick={newArray}>NEW ARRAY</button>
+      <button className = "btn" disabled={running} onClick={reset}>RESET</button>
+      <button className = "btn" disabled={running} onClick={bubbleSort}>BUBBLE SORT</button>
+      <button className = "btn" disabled={running} onClick={mergeSort}>MERGE SORT</button>
+      <input type="range" min={1} max={10} step={1} value={speed} onChange={(e)=>{setSpeed(Number(e.target.value))}}/>
+    </div>
   )
 }

@@ -1,3 +1,4 @@
+import "./App.css";
 import { useState } from "react";
 import { sleep } from "./utils/sleep";
 import { getBubbleSteps } from "./algorithms/bubbleSort";
@@ -13,6 +14,7 @@ function App(){
   const [org, setOrg] = useState(start);
   const [running,setRunning] = useState(false);
   const [high,setHigh] = useState([]);
+  const [speed,setSpeed] = useState(5);
 
   function newArray(){
     const a = randArr();
@@ -36,7 +38,7 @@ function App(){
     for(const s of steps){
       setArr(s.arr);
       setHigh(s.compare);
-      await sleep(300);
+      await sleep(1500/speed);
     }
     setHigh([]);
     setRunning(false);  
@@ -45,7 +47,7 @@ function App(){
   return(
     <>
       <Bars arr = {arr} high = {high} />
-      <Controls running = {running} reset = {reset} newArray={newArray} bubbleSort={runBubbleSort} mergeSort={runMergeSort} />
+      <Controls running = {running} reset = {reset} newArray={newArray} bubbleSort={runBubbleSort} mergeSort={runMergeSort} speed={speed} setSpeed={setSpeed}/>
     </>
   );
 }
