@@ -4,6 +4,7 @@ import { getBubbleSteps } from "./algorithms/bubbleSort";
 import { randArr } from "./utils/randomArr";
 import Bars from "./components/Bars";
 import Controls from "./components/Controls";
+import { getMergeSteps } from "./algorithms/mergeSort";
 
 const start = [100,50,75,150,200];
 
@@ -21,22 +22,30 @@ function App(){
   function reset(){
     setArr(org);
   }
-  async function bubbleSort() {
-    setRunning(true);
+  function runBubbleSort() {
     const steps = getBubbleSteps(arr);
+    play(steps);
+  }
+  function runMergeSort(){
+    const steps=getMergeSteps(arr);
+    play(steps);
+  }
+
+  async function play(steps){
+    setRunning(true);
     for(const s of steps){
       setArr(s.arr);
       setHigh(s.compare);
       await sleep(300);
     }
     setHigh([]);
-    setRunning(false);
+    setRunning(false);  
   }
   
   return(
     <>
       <Bars arr = {arr} high = {high} />
-      <Controls running = {running} reset = {reset} newArray={newArray} bubbleSort={bubbleSort}  />
+      <Controls running = {running} reset = {reset} newArray={newArray} bubbleSort={runBubbleSort} mergeSort={runMergeSort} />
     </>
   );
 }
