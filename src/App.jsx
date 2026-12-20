@@ -1,5 +1,5 @@
 import "./App.css";
-import { useState } from "react";
+import { useState,useRef } from "react";
 import { sleep } from "./utils/sleep";
 import { getBubbleSteps } from "./algorithms/bubbleSort";
 import { randArr } from "./utils/randomArr";
@@ -15,6 +15,9 @@ function App(){
   const [running,setRunning] = useState(false);
   const [high,setHigh] = useState([]);
   const [speed,setSpeed] = useState(5);
+
+  const pausedRef = useRef(false);
+  const [isPaused,setIsPaused]=useState(false);
 
   function newArray(){
     const a = randArr();
@@ -32,22 +35,32 @@ function App(){
     const steps=getMergeSteps(arr);
     play(steps);
   }
+  function toggle(){
+    const next = !isPaused;
+    pausedRef.current = next;
+    setIsPaused(next);
+  }
 
   async function play(steps){
     setRunning(true);
-    for(const s of steps){
-      setArr(s.arr);
-      setHigh(s.compare);
+    for(let i=0;i<steps.length;i++){
+      while(pausedRef.current === true){
+        await sleep(50);
+      }
+      setArr(steps[i].arr);
+      setHigh(steps[i].compare);
       await sleep(1500/speed);
-    }
+    } 
     setHigh([]);
-    setRunning(false);  
+    setRunning(false);
+    pausedRef.current = false;
+    setIsPaused(false);
   }
   
   return(
     <>
       <Bars arr = {arr} high = {high} />
-      <Controls running = {running} reset = {reset} newArray={newArray} bubbleSort={runBubbleSort} mergeSort={runMergeSort} speed={speed} setSpeed={setSpeed}/>
+      <Controls running = {running} reset = {reset} newArray={newArray} bubbleSort={runBubbleSort} mergeSort={runMergeSort} speed={speed} setSpeed={setSpeed} toggle={toggle} isPaused={isPaused}/>
     </>
   );
 }
