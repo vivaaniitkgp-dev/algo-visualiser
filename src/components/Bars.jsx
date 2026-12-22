@@ -1,17 +1,17 @@
-export default function Bars({arr,high,found,sortedIdx}){
+export default function Bars({ arr, high, found, sortedIdx }) {
   const maxValue = Math.max(...arr);
-  return(
-    <>
-      <div style={{display: "flex",alignItems: "flex-end", borderBottom: "2px solid black", height: 250, gap: 10}}>
-      {
-        arr.map((h,i) =>(
-          <div key ={i} style={{display: "flex", flexDirection: "column", alignItems: "center"}}>
-            <span style={{fontSize: 12}}>{h}</span>
-            <div style={{width: 40, height: h/maxValue * 220, background: found === i || sortedIdx.includes(i) ? "lime" : high.includes(i) ? "yellow":"red"}}></div>
+  return (
+    <div className="bars">
+      {arr.map((h, i) => {
+        const state =
+          found === i || sortedIdx.includes(i) ? "done" : high.includes(i) ? "compare" : "";
+        return (
+          <div key={i} className="bar-col">
+            {arr.length <= 25 && <span className="bar-label">{h}</span>}
+            <div className={`bar ${state}`} style={{ height: (h / maxValue) * 220 }} />
           </div>
-        ))
-      }
-      </div>
-    </>
-  )
+        );
+      })}
+    </div>
+  );
 }

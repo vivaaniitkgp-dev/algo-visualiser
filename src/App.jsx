@@ -1,5 +1,5 @@
 import "./App.css";
-import { useState,useRef } from "react";
+import { useState,useRef,useEffect } from "react";
 import { sleep } from "./utils/sleep";
 import { getBubbleSteps } from "./algorithms/bubbleSort";
 import { randArr } from "./utils/randomArr";
@@ -7,6 +7,8 @@ import Bars from "./components/Bars";
 import Controls from "./components/Controls";
 import { getMergeSteps } from "./algorithms/mergeSort";
 import { getBinarySteps } from "./algorithms/binarySearch";
+import { Legend, Stats, InfoCard } from "./components/Extras";
+
 
 const start = [100,50,75,150,200];
 
@@ -26,14 +28,28 @@ function App(){
   const speedRef = useRef(speed);
   speedRef.current = speed;
 
+  const [step, setStep] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [comparisons, setComparisons] = useState(0);
+  const [algo, setAlgo] = useState(null);
+  const [size, setSize] = useState(8);
+  const [theme, setTheme] = useState("neon");
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
   function newArray(){
-    const a = randArr();
+    const a = randArr(size);
     setMessage("");
     setOrg(a);
     setArr(a);
     setHigh([]);
     setFound(null);
     setSortedIdx([]);
+    setStep(0);            
+    setTotal(0);              
+    setComparisons(0);    
   }
   function reset(){
     setMessage("");
@@ -41,9 +57,13 @@ function App(){
     setHigh([]);
     setFound(null);
     setSortedIdx([]);
+    setStep(0);                 
+    setTotal(0);              
+    setComparisons(0);    
   }
 
-  async function runSort(getSteps){
+  async function runSort(getSteps,name){
+    setAlgo(name);
     setFound(null);
     setMessage("");
     setSortedIdx([]);
@@ -58,9 +78,14 @@ function App(){
 
   async function play(steps,clear=true){
     setRunning(true);
+    setTotal(steps.length);           
+    let comps = 0;         
     for(let i=0;i<steps.length;i++){
       setArr(steps[i].arr);
       setHigh(steps[i].compare);
+      setStep(i + 1);             
+      if (steps[i].compare.length) comps++;
+      setComparisons(comps);   
       await sleep(1500/speedRef.current);
       while(pausedRef.current){
         await sleep(50);
@@ -74,10 +99,12 @@ function App(){
   async function runBinarySearch(){
     setMessage("");
     setFound(null);
-    setSortedIdx([]);
     if(target.trim()==="") return;
     const tar = Number(target);
     if(Number.isNaN(tar)) return;
+    setSortedIdx([]);
+    setAlgo("binary");
+
 
     const sortSteps = getMergeSteps(arr);
     setMessage("Sorting first...");
@@ -102,9 +129,21 @@ function App(){
   
   return(
     <>
-      <Bars arr = {arr} high = {high} found={found} sortedIdx={sortedIdx} />
-      {message && (<div>{message}</div>)}
-      <Controls running = {running} reset = {reset} newArray={newArray} bubbleSort={()=>runSort(getBubbleSteps)} mergeSort={()=>runSort(getMergeSteps)} speed={speed} setSpeed={setSpeed} toggle={toggle} isPaused={isPaused} binarySearch={runBinarySearch} target={target} setTarget={setTarget} />
+      <div className="header">
+        <h1 className="title">Algo Visualizer</h1>
+        <button className="btn" onClick={()=>setTheme(t=>t==="neon"?"sunset":"neon")}>Theme</button>
+      </div>
+      <Bars arr={arr} high={high} found={found} sortedIdx={sortedIdx} />
+      <Legend />
+      <Stats step={step} total={total} comparisons={comparisons} />
+      <div className={`message ${message.startsWith("Found") ? "good" : message.includes("not found") ? "bad" : ""}`}>{message}</div>
+      <Controls running={running} reset={reset} newArray={newArray}
+        bubbleSort={()=>runSort(getBubbleSteps,"bubble")}
+        mergeSort={()=>runSort(getMergeSteps,"merge")}
+        speed={speed} setSpeed={setSpeed} toggle={toggle} isPaused={isPaused}
+        binarySearch={runBinarySearch} target={target} setTarget={setTarget}
+        size={size} setSize={setSize} />
+      <InfoCard algo={algo} />
     </>
   );
 }
