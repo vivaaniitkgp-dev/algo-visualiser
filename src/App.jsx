@@ -61,14 +61,21 @@ function App(){
     setTotal(0);              
     setComparisons(0);    
   }
+  function finish(){
+    setRunning(false);
+    pausedRef.current = false;
+    setIsPaused(false);
+  }
 
   async function runSort(getSteps,name){
+    setRunning(true);
     setAlgo(name);
     setFound(null);
     setMessage("");
     setSortedIdx([]);
     await play(getSteps(arr));
     setSortedIdx(arr.map((_,i)=>i))
+    finish();
   }
   function toggle(){
     const next = !isPaused;
@@ -77,7 +84,6 @@ function App(){
   }
 
   async function play(steps,clear=true){
-    setRunning(true);
     setTotal(steps.length);           
     let comps = 0;         
     for(let i=0;i<steps.length;i++){
@@ -92,9 +98,6 @@ function App(){
       }
     } 
     if(clear) setHigh([]);
-    setRunning(false);
-    pausedRef.current = false;
-    setIsPaused(false);
   }
   async function runBinarySearch(){
     setMessage("");
@@ -104,6 +107,7 @@ function App(){
     if(Number.isNaN(tar)) return;
     setSortedIdx([]);
     setAlgo("binary");
+    setRunning(true);
 
 
     const sortSteps = getMergeSteps(arr);
@@ -125,6 +129,7 @@ function App(){
         setMessage(`${tar} not found in array`);
       }
     }
+    finish();
   }
   
   return(
